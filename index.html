@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#145a52"><title>Hospital Pharmacy Manager</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--green:#145a52;--bg:#f3f7f6;--card:#fff;--ink:#18312e;--muted:#647875;--line:#dce7e4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:18px 16px 16px;position:sticky;top:0;z-index:3}
+header h1{font-size:20px;margin:0 0 4px}header p{margin:0;font-size:12px;opacity:.85}
+main{max-width:900px;margin:auto;padding:14px}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:14px}
+.tabs button,.btn{border:0;border-radius:10px;padding:10px 13px;background:#e1eeeb;color:var(--green);font-weight:650;white-space:nowrap}
+.tabs button.active,.btn.primary{background:var(--green);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #173a3210}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:13px;border-radius:12px;background:#edf5f3}.stat b{display:block;font-size:24px;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbdad6;border-radius:9px;background:white;font:inherit;color:var(--ink)}textarea{min-height:70px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.btn{cursor:pointer}.btn.danger{background:#fce9e7;color:#a32d23}.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}
+.entry{border-top:1px solid var(--line);padding:11px 0}.entry:first-child{border-top:0}.entry strong{display:block}.pill{font-size:11px;background:#e8f3f0;color:#145a52;border-radius:20px;padding:3px 8px}
+h2{font-size:17px;margin:0 0 8px}.empty{color:var(--muted);text-align:center;padding:20px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+@media print{header,.tabs,.noprint,footer{display:none!important}body{background:white}main{max-width:none;padding:0}.card{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<header><h1>Hospital Pharmacy Manager</h1><p>હોસ્પિટલ ફાર્મસી રેકોર્ડ • Hospital Pharmacy Records</p></header>
+<main>
+<nav class="tabs noprint">
+<button class="active" data-tab="home">ડેશબોર્ડ</button><button data-tab="add">નવી એન્ટ્રી</button><button data-tab="records">રેકોર્ડ</button><button data-tab="reports">રિપોર્ટ</button><button data-tab="backup">બેકઅપ</button>
+</nav>
+<section id="home">
+<div class="grid">
+<div class="stat"><b id="todayCount">0</b><span>આજની એન્ટ્રી / Today's entries</span></div>
+<div class="stat"><b id="monthCount">0</b><span>આ મહિનાની એન્ટ્રી / This month</span></div>
+<div class="stat"><b id="todayQty">0</b><span>આજનો કુલ જથ્થો / Today's quantity</span></div>
+<div class="stat"><b id="monthQty">0</b><span>માસિક કુલ જથ્થો / Monthly quantity</span></div>
+</div>
+<div class="card"><h2>વિભાગ પ્રમાણે / By department</h2><div id="deptSummary" class="muted">હજુ કોઈ રેકોર્ડ નથી.</div></div>
+<div class="card"><h2>ઝડપી શરૂઆત / Quick start</h2><p class="muted">નવી એન્ટ્રી ઉમેરો, પછી રેકોર્ડમાં શોધો અથવા રિપોર્ટમાં તારીખ પ્રમાણે જુઓ. ડેટા આ ડિવાઇસમાં આપમેળે સેવ થાય છે.</p><button class="btn primary" onclick="showTab('add')">+ નવી એન્ટ્રી ઉમેરો</button></div>
+</section>
+<section id="add" class="hidden">
+<div class="card"><h2 id="formTitle">નવી એન્ટ્રી / New entry</h2>
+<form id="entryForm"><input type="hidden" id="editId">
+<div class="formgrid">
+<div><label>તારીખ / Date *</label><input id="date" type="date" required></div>
+<div><label>વિભાગ / Department *</label><select id="dept"><option>OPD</option><option>IPD</option><option>X-Ray</option><option>Delivery</option><option>Emergency</option><option>Other</option></select></div>
+<div><label>દર્દી / કેસની સંખ્યા / Patient or case count</label><input id="patients" type="number" min="0" step="1" placeholder="0"></div>
+<div><label>દવા / વસ્તુનું નામ / Medicine or item</label><input id="item" placeholder="દવાનું અથવા વસ્તુનું નામ"></div>
+<div><label>જથ્થો / Quantity</label><input id="qty" type="number" min="0" step="any" placeholder="0"></div>
+<div><label>એકમ / Unit</label><input id="unit" placeholder="ટેબ્લેટ, બોટલ, પીસ..."></div>
+<div><label>રેફરન્સ / નોંધ નંબર</label><input id="ref" placeholder="વૈકલ્પિક"></div>
+<div><label>નોંધ / Remarks</label><input id="remarks" placeholder="વૈકલ્પિક"></div>
+</div>
+<div class="actions"><button class="btn primary" type="submit">સેવ કરો / Save</button><button class="btn" type="button" onclick="resetForm()">Clear</button></div>
+</form></div></section>
+<section id="records" class="hidden"><div class="card"><h2>બધા રેકોર્ડ / All records</h2>
+<div class="row noprint"><input id="search" placeholder="શોધો: દવા, વિભાગ, નોંધ..." oninput="renderRecords()"><select id="filterDept" onchange="renderRecords()"><option value="">બધા વિભાગ</option><option>OPD</option><option>IPD</option><option>X-Ray</option><option>Delivery</option><option>Emergency</option><option>Other</option></select></div>
+<div id="recordList"></div></div></section>
+<section id="reports" class="hidden"><div class="card"><h2>રિપોર્ટ / Reports</h2>
+<div class="row noprint"><div><label>શરૂઆતની તારીખ / From</label><input type="date" id="fromDate"></div><div><label>છેલ્લી તારીખ / To</label><input type="date" id="toDate"></div></div>
+<div class="row noprint"><div><label>વિભાગ / Department</label><select id="reportDept"><option value="">બધા વિભાગ</option><option>OPD</option><option>IPD</option><option>X-Ray</option><option>Delivery</option><option>Emergency</option><option>Other</option></select></div><div style="align-self:end"><button class="btn primary" onclick="renderReport()">રિપોર્ટ બનાવો / Generate</button></div></div>
+<div id="reportSummary"></div><div id="reportList"></div>
+<div class="actions noprint"><button class="btn" onclick="exportCSV()">Excel માટે CSV ડાઉનલોડ</button><button class="btn" onclick="window.print()">PDF સેવ / Print PDF</button></div>
+</div></section>
+<section id="backup" class="hidden"><div class="card"><h2>બેકઅપ અને રીસ્ટોર / Backup & Restore</h2>
+<p class="muted">ડેટા આ મોબાઇલમાં સેવ છે. ફોન બદલતા પહેલાં JSON બેકઅપ ડાઉનલોડ કરો અને નવા ફોનમાં Restore કરો.</p>
+<div class="actions"><button class="btn primary" onclick="backupJSON()">બેકઅપ ડાઉનલોડ / Download backup</button><label class="btn" style="display:inline-block">બેકઅપ રીસ્ટોર / Restore<input type="file" accept=".json,application/json" onchange="restoreJSON(event)" style="display:none"></label></div>
+</div>
+<div class="card"><h2>Cloud backup setup / ક્લાઉડ બેકઅપ</h2><p class="muted">આ વર્ઝનમાં સુરક્ષિત local storage અને file backup તૈયાર છે. Automatic cloud sync માટે તમારા હોસ્પિટલના અધિકૃત Firebase project અને security rules જોડવાના રહેશે. દર્દીની ઓળખ આપતી માહિતી cloud પર મૂકતા પહેલાં હોસ્પિટલની મંજૂરી લો.</p><p class="muted">હાલમાં cloud sync સક્રિય નથી. JSON બેકઅપ Google Driveમાં જાતે અપલોડ કરી શકો છો.</p></div>
+<div class="card"><h2>કેટેગરી મેનેજમેન્ટ / Manage categories</h2><div class="row"><input id="newDept" placeholder="નવી કેટેગરીનું નામ"><button class="btn primary" onclick="addDept()">Add</button></div><div id="deptList" class="actions"></div><p class="muted">મૂળ વિભાગો દૂર કરી શકાતા નથી. તમારી ઉમેરેલી કેટેગરી દૂર કરી શકાય છે.</p></div>
+</section>
+</main><footer>Hospital Pharmacy Manager • Version 1.0 • Offline-first prototype</footer>
+<script>
+const KEY='hpm_entries_v1', DEPTKEY='hpm_departments_v1';
+const defaults=['OPD','IPD','X-Ray','Delivery','Emergency','Other'];
+let entries=JSON.parse(localStorage.getItem(KEY)||'[]');
+let departments=JSON.parse(localStorage.getItem(DEPTKEY)||'null')||defaults.slice();
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(DEPTKEY,JSON.stringify(departments));}
+function showTab(t){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(t).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='home')renderHome();if(t==='records')renderRecords();if(t==='reports')renderReport();if(t==='backup')renderDepts();}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('date').value=today();$('fromDate').value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);$('toDate').value=today();
+function resetForm(){$('entryForm').reset();$('editId').value='';$('date').value=today();$('formTitle').textContent='નવી એન્ટ્રી / New entry';}
+$('entryForm').onsubmit=e=>{e.preventDefault();const id=$('editId').value||String(Date.now());const obj={id,date:$('date').value,dept:$('dept').value,patients:Number($('patients').value||0),item:$('item').value.trim(),qty:Number($('qty').value||0),unit:$('unit').value.trim(),ref:$('ref').value.trim(),remarks:$('remarks').value.trim(),updatedAt:new Date().toISOString()};const i=entries.findIndex(x=>x.id===id);if(i>=0)entries[i]=obj;else entries.push(obj);save();resetForm();showTab('records');};
+function renderHome(){let t=today(),m=t.slice(0,7),a=entries.filter(x=>x.date===t),b=entries.filter(x=>x.date.startsWith(m));$('todayCount').textContent=a.length;$('monthCount').textContent=b.length;$('todayQty').textContent=a.reduce((s,x)=>s+x.qty,0);$('monthQty').textContent=b.reduce((s,x)=>s+x.qty,0);let html=departments.map(d=>{let n=b.filter(x=>x.dept===d).length;return `<span class="pill">${esc(d)}: ${n}</span>`}).join(' ');$('deptSummary').innerHTML=html||'હજુ કોઈ રેકોર્ડ નથી.';}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderRecords(){let q=$('search').value.toLowerCase(),d=$('filterDept').value;let list=entries.filter(x=>(!d||x.dept===d)&&[x.dept,x.item,x.ref,x.remarks,x.unit].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));$('recordList').innerHTML=list.length?list.map(x=>`<div class="entry"><div class="row"><div><strong>${esc(x.date)} · ${esc(x.dept)}</strong><span class="muted">${esc(x.item||'Item not specified')} • Qty: ${x.qty} ${esc(x.unit)} • Patients: ${x.patients}</span><div class="muted">${esc(x.ref)} ${esc(x.remarks)}</div></div><div class="actions noprint"><button class="btn" onclick="editEntry('${x.id}')">Edit</button><button class="btn danger" onclick="deleteEntry('${x.id}')">Delete</button></div></div></div>`).join(''):'<div class="empty">કોઈ રેકોર્ડ મળ્યો નથી / No records found</div>';}
+function editEntry(id){let x=entries.find(z=>z.id===id);if(!x)return;showTab('add');$('editId').value=x.id;$('date').value=x.date;$('dept').value=x.dept;$('patients').value=x.patients;$('item').value=x.item;$('qty').value=x.qty;$('unit').value=x.unit;$('ref').value=x.ref;$('remarks').value=x.remarks;$('formTitle').textContent='એન્ટ્રી સુધારો / Edit entry';}
+function deleteEntry(id){if(confirm('આ રેકોર્ડ કાયમ માટે ડિલીટ કરવો છે? / Delete this record?')){entries=entries.filter(x=>x.id!==id);save();renderRecords();renderHome();}}
+function filteredReport(){let f=$('fromDate').value,t=$('toDate').value,d=$('reportDept').value;return entries.filter(x=>(!f||x.date>=f)&&(!t||x.date<=t)&&(!d||x.dept===d)).sort((a,b)=>a.date.localeCompare(b.date));}
+function renderReport(){let a=filteredReport();$('reportSummary').innerHTML=`<p><b>કુલ એન્ટ્રી / Entries:</b> ${a.length} &nbsp; <b>કુલ જથ્થો / Total quantity:</b> ${a.reduce((s,x)=>s+x.qty,0)} &nbsp; <b>દર્દી/કેસ / Patients:</b> ${a.reduce((s,x)=>s+x.patients,0)}</p>`;$('reportList').innerHTML=a.length?`<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th align="left">Date</th><th align="left">Dept</th><th align="left">Item</th><th>Qty</th><th>Unit</th><th>Patients</th><th align="left">Remarks</th></tr></thead><tbody>${a.map(x=>`<tr>${[x.date,x.dept,x.item,x.qty,x.unit,x.patients,x.remarks].map(v=>`<td style="border-top:1px solid #ddd;padding:7px">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">આ સમયગાળામાં રેકોર્ડ નથી.</div>';}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"';}
+function exportCSV(){let a=filteredReport(),head=['Date','Department','Patient count','Medicine/Item','Quantity','Unit','Reference','Remarks'];let rows=a.map(x=>[x.date,x.dept,x.patients,x.item,x.qty,x.unit,x.ref,x.remarks]);let csv='\\ufeff'+[head,...rows].map(r=>r.map(csvCell).join(',')).join('\\r\\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'pharmacy-report.csv');}
+function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+function backupJSON(){download(new Blob([JSON.stringify({version:1,entries,departments},null,2)],{type:'application/json'}),'pharmacy-backup.json');}
+function restoreJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.entries))throw Error();if(confirm('હાલના રેકોર્ડ બદલીને બેકઅપ રીસ્ટોર કરવો છે?')){entries=d.entries;departments=Array.isArray(d.departments)?d.departments:defaults.slice();save();renderHome();alert('Restore complete');}}catch(_){alert('Invalid backup file');}};r.readAsText(f);e.target.value='';}
+function addDept(){let v=$('newDept').value.trim();if(!v)return;if(departments.some(x=>x.toLowerCase()===v.toLowerCase()))return alert('આ કેટેગરી પહેલેથી છે');departments.push(v);save();$('newDept').value='';renderDepts();}
+function renderDepts(){$('deptList').innerHTML=departments.map(d=>`<span class="pill">${esc(d)} ${defaults.includes(d)?'':'<button onclick="removeDept(\\''+esc(d).replace(/'/g,"\\\\'")+'\\')" style="border:0;background:none;color:#a32d23">×</button>'}</span>`).join(' ');}
+function removeDept(d){if(entries.some(x=>x.dept===d))return alert('આ કેટેગરીમાં રેકોર્ડ છે. પહેલાં તે રેકોર્ડ બદલો અથવા દૂર કરો.');departments=departments.filter(x=>x!==d);save();renderDepts();}
+renderHome();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
