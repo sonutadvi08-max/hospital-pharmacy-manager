@@ -96,7 +96,7 @@ function download(blob,name){let u=URL.createObjectURL(blob),a=document.createEl
 function backupJSON(){download(new Blob([JSON.stringify({version:1,entries,departments},null,2)],{type:'application/json'}),'pharmacy-backup.json');}
 function restoreJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.entries))throw Error();if(confirm('હાલના રેકોર્ડ બદલીને બેકઅપ રીસ્ટોર કરવો છે?')){entries=d.entries;departments=Array.isArray(d.departments)?d.departments:defaults.slice();save();renderHome();alert('Restore complete');}}catch(_){alert('Invalid backup file');}};r.readAsText(f);e.target.value='';}
 function addDept(){let v=$('newDept').value.trim();if(!v)return;if(departments.some(x=>x.toLowerCase()===v.toLowerCase()))return alert('આ કેટેગરી પહેલેથી છે');departments.push(v);save();$('newDept').value='';renderDepts();}
-function renderDepts(){$('deptList').innerHTML=departments.map(d=>`<span class="pill">${esc(d)} ${defaults.includes(d)?'':'<button onclick="removeDept(\\''+esc(d).replace(/'/g,"\\\\'")+'\\')" style="border:0;background:none;color:#a32d23">×</button>'}</span>`).join(' ');}
+function renderDepts(){$('deptList').innerHTML=departments.map(d=>`<span class="pill">${esc(d)} ${defaults.includes(d)?'':`<button onclick="removeDept(decodeURIComponent('${encodeURIComponent(d)}'))" style="border:0;background:none;color:#a32d23">×</button>`}</span>`).join(' ');}
 function removeDept(d){if(entries.some(x=>x.dept===d))return alert('આ કેટેગરીમાં રેકોર્ડ છે. પહેલાં તે રેકોર્ડ બદલો અથવા દૂર કરો.');departments=departments.filter(x=>x!==d);save();renderDepts();}
 renderHome();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
